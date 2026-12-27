@@ -39,9 +39,9 @@ def save(path, obj):
     os.replace(f.name, path)
 
 
-def versions():
+def versions(packages=DEPS):
     result = {}
-    for dep in DEPS:
+    for dep in packages:
         try:
             result[dep] = metadata.version(dep)
         except metadata.PackageNotFoundError:
@@ -49,11 +49,26 @@ def versions():
     return result
 
 
-def doctor():
+def doctor(voice_inputs=None):
+    # Pre-recorded WAVs do not depend on an MLX installation. Report only
+    # metadata from this interpreter, without importing models or networking.
+    pins = {"mlx-audio": "0.6.13", "misaki": "0.9.4"}
+    installed = versions(pins)
     report = dict(
         system=platform.platform(),
         python=sys.version,
         packages=versions(),
+        optional_voice={
+            "apple_silicon": platform.system() == "Darwin"
+            and platform.machine() == "arm64",
+            "installed": installed,
+            "approved_versions": pins,
+            "versions_match": installed == pins,
+            "english_spacy_model": versions(["en-core-web-sm"])["en-core-web-sm"],
+            "validated_wavs": sum(
+                name.endswith(".wav") for name in (voice_inputs or {})
+            ),
+        },
         disk_free=shutil.disk_usage(ROOT).free,
         tools={
             k: shutil.which(k)
@@ -152,15 +167,73 @@ def cache_valid(path, record, key):
     )
 
 
-def render_shots(out, size, shots, force, state, story):
+def prepare_voices(work, source, story, voices):
+    """Validate, mix and derive alignment from the same takes used for video."""
+    from voice import takes as cue_files
+
+    voices = voices.resolve()
+    takes = {}
+    names = [filename for _, filename in cue_files(story)]
+    manifest = voices / "takes.json"
+    if manifest.exists() or manifest.is_symlink():
+        names.append(manifest.name)
+    for name in names:
+        take = voices / name
+        if take.is_symlink() or not take.is_file() or take.stat().st_size > 6_000_000:
+            raise ValueError(
+                f"Expected a regular local voice file up to 6 MB at {take}"
+            )
+        takes[take.name] = digest(take)
+    run(sys.executable, ROOT / "audio.py", work, "--story", source, "--voices", voices)
+    if any(digest(voices / name) != sha for name, sha in takes.items()):
+        raise ValueError(
+            "Voice inputs changed during alignment. Retry with stable files."
+        )
+    return takes
+
+
+def check_reused_takes(prior, state):
+    """Detect unchanged manual WAVs reused after a line or speaker edit."""
+    old = {cue["id"]: cue for cue in prior.get("cues", [])}
+    for cue in state.get("cues", []):
+        filename = cue["id"] + ".wav"
+        previous = old.get(cue["id"])
+        if (
+            not previous
+            or prior.get("voice_inputs", {}).get(filename)
+            != state["voice_inputs"][filename]
+        ):
+            continue
+        if (
+            previous["speaker"] != cue["speaker"]
+            or previous["text"].split() != cue["text"].split()
+        ):
+            raise ValueError(
+                f"Stale voice after script edit. Replace {filename} for this version."
+            )
+
+
+def render_shots(out, size, shots, force, state, story, lip=None):
     deps = versions()
     inputs = {p.name: digest(p) for p in sorted(ROOT.glob("*.py"))}
     inputs["story.json"] = state["screenplay_sha256"]
     inputs["ffmpeg"] = capture("ffmpeg", "-version").decode().splitlines()[0]
     previous = out / "handoff.json"
-    past = (
-        json.loads(previous.read_text()).get("shots", {}) if previous.exists() else {}
-    )
+    prior = json.loads(previous.read_text()) if previous.exists() else {}
+    past = prior.get("shots", {})
+    env = {**os.environ, "STUDIO_STORY": str(story.resolve())}
+    env.pop("STUDIO_LIP", None)
+    if lip is not None:
+        check_reused_takes(prior, state)
+        env["STUDIO_LIP"] = str(lip.resolve())
+        inputs["lip.json"] = digest(lip)
+        inputs.update(
+            {f"voices/{name}": sha for name, sha in state["voice_inputs"].items()}
+        )
+    elif prior.get("voice_inputs"):
+        raise ValueError(
+            "This build uses --voices. Supply the takes or use a fresh --out directory."
+        )
     state.update(inputs=inputs, dependencies=deps, size=size, shots={})
     for index, (start, end) in enumerate(zip(CUTS, CUTS[1:]), 1):
         name = f"s{index:02}"
@@ -193,7 +266,7 @@ def render_shots(out, size, shots, force, state, story):
                 ROOT / "render.py",
                 *map(str, [start, end, *size]),
                 tmp,
-                env={**os.environ, "STUDIO_STORY": str(story.resolve())},
+                env=env,
             )
             probe(tmp, end - start, size)
             os.replace(tmp, path)
@@ -238,64 +311,61 @@ def verify_captions(encoded, expected):
         raise ValueError("Caption track missing or shifted")
 
 
-def export(out, state, source):
+def export(out, state, work):
     if any(x["status"] != "ready" for x in state["shots"].values()):
         raise ValueError("Missing or stale shots. Run resume at the same size first.")
-    with tempfile.TemporaryDirectory(dir=out) as folder:
-        work = Path(folder)
-        run(sys.executable, ROOT / "audio.py", work, "--story", source)
-        playlist = work / "shots.txt"
-        playlist.write_text(
-            "".join(f"file '../{item['file']}'\n" for item in state["shots"].values())
-        )
-        target = work / "film.mp4"
-        run(
-            "ffmpeg",
-            "-v",
-            "error",
-            "-f",
-            "concat",
-            "-safe",
-            "0",
-            "-i",
-            playlist,
-            "-i",
-            work / "mix.wav",
-            "-i",
-            work / "subs.srt",
-            "-map",
-            "0:v",
-            "-map",
-            "1:a",
-            "-map",
-            "2:s",
-            "-c:v",
-            "copy",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "192k",
-            "-c:s",
-            "mov_text",
-            "-disposition:s:0",
-            "default",
-            "-movflags",
-            "+faststart",
-            target,
-        )
-        state["qa"] = qa(target)
-        # Check the encoded track itself, including mux-time timing changes.
-        encoded = capture(
-            "ffmpeg", "-v", "error", "-i", target, "-map", "0:s:0", "-f", "srt", "-"
-        ).decode()
-        verify_captions(encoded, (work / "subs.srt").read_text())
-        state["outputs"] = {}
-        for file in sorted(work.iterdir()):
-            if file.suffix in (".wav", ".vtt", ".srt", ".mp4"):
-                state["outputs"][file.name] = digest(file)
-                os.replace(file, out / file.name)
-        save(out / "handoff.json", state)
-        print(out / "film.mp4", state["qa"])
+    playlist = work / "shots.txt"
+    playlist.write_text(
+        "".join(f"file '../{item['file']}'\n" for item in state["shots"].values())
+    )
+    target = work / "film.mp4"
+    run(
+        "ffmpeg",
+        "-v",
+        "error",
+        "-f",
+        "concat",
+        "-safe",
+        "0",
+        "-i",
+        playlist,
+        "-i",
+        work / "mix.wav",
+        "-i",
+        work / "subs.srt",
+        "-map",
+        "0:v",
+        "-map",
+        "1:a",
+        "-map",
+        "2:s",
+        "-c:v",
+        "copy",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "192k",
+        "-c:s",
+        "mov_text",
+        "-disposition:s:0",
+        "default",
+        "-movflags",
+        "+faststart",
+        target,
+    )
+    state["qa"] = qa(target)
+    # Check the encoded track itself, including mux-time timing changes.
+    encoded = capture(
+        "ffmpeg", "-v", "error", "-i", target, "-map", "0:s:0", "-f", "srt", "-"
+    ).decode()
+    verify_captions(encoded, (work / "subs.srt").read_text())
+    state["outputs"] = {}
+    for file in sorted(work.iterdir()):
+        if file.name == "lip.json" or file.suffix in (".wav", ".vtt", ".srt", ".mp4"):
+            state["outputs"][file.name] = digest(file)
+            os.replace(file, out / file.name)
+    save(out / "handoff.json", state)
+    print(out / "film.mp4", state["qa"])
 
 
 def main():
@@ -309,9 +379,16 @@ def main():
     parser.add_argument("--size", help="WIDTHxHEIGHT, even dimensions")
     parser.add_argument("--shot", type=int, choices=range(1, 10))
     parser.add_argument("--media", type=Path)
+    parser.add_argument(
+        "--voices",
+        type=Path,
+        help="Directory of approved local PCM16 WAVs named <cue-id>.wav. Repeat on resume.",
+    )
     args = parser.parse_args()
     cmd = args.command
-    if cmd == "doctor":
+    if args.voices is not None and cmd in ("init", "storyboard", "qa"):
+        parser.error(f"--voices does not apply to {cmd}")
+    if cmd == "doctor" and args.voices is None:
         return doctor()
     out = args.out.resolve()
     if cmd == "qa":
@@ -321,7 +398,13 @@ def main():
         raise ValueError("Use a separate build directory")
     story = json.loads(args.story.read_text())
     validate(story)
-    if cmd == "validate":
+    if cmd in ("validate", "doctor"):
+        if args.voices is not None:
+            with tempfile.TemporaryDirectory() as folder:
+                takes = prepare_voices(Path(folder), args.story, story, args.voices)
+            if cmd == "doctor":
+                return doctor(takes)
+            print(f"Validated {len(story['cues'])} recorded cues")
         print("Valid rooftop continuity, timing and speakers")
         return
     out.mkdir(parents=True, exist_ok=True)
@@ -364,16 +447,27 @@ def main():
         cues=story["cues"],
     )
     shots = [args.shot] if args.shot else []
-    render_shots(
-        out,
-        size,
-        [-1] if cmd == "export" else shots,
-        args.shot if cmd == "repair" else None,
-        state,
-        args.story,
-    )
-    if not shots:
-        export(out, state, args.story)
+    with tempfile.TemporaryDirectory(dir=out) as folder:
+        work = Path(folder)
+        lip = None
+        if args.voices is not None:
+            if args.voices.resolve() == out:
+                raise ValueError("Keep the --voices directory separate from --out")
+            state["voice_inputs"] = prepare_voices(work, args.story, story, args.voices)
+            lip = work / "lip.json"
+        render_shots(
+            out,
+            size,
+            [-1] if cmd == "export" else shots,
+            args.shot if cmd == "repair" else None,
+            state,
+            args.story,
+            lip,
+        )
+        if not shots:
+            if lip is None:
+                run(sys.executable, ROOT / "audio.py", work, "--story", args.story)
+            export(out, state, work)
 
 
 if __name__ == "__main__":
