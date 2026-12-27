@@ -52,7 +52,7 @@ timing and subtitles. Editing prose alone does not animate new actions.
 For a new premise, first write a rule, visible cost, choice and payoff,
 then get script approval. Adapt render.py, audio.py and the validation
 contract for new choreography. No automatic text-to-film conversion,
-reference ingestion, speech synthesis or archive extraction is implemented.
+automatic mesh conversion, speech synthesis or archive extraction is implemented.
 
 Use a dedicated trusted output directory per version and orientation.
 Copy source, story and the entire output folder to continue elsewhere.
@@ -99,3 +99,26 @@ into 20–35 second developments. This outline has no automated render path.
 For each shot record ID, in/out, blocking, expression, lens, movement,
 lighting, dialogue, sound, transition and outgoing state. Get explicit
 approval on the animatic before starting an expensive episode render.
+
+## Art, planning and local review
+
+The art utility accepts a bounded PNG as a reference thumbnail. It never executes input or extracts archives. The outline command writes an editorial template, with intentional blanks for approval. See docs/episode.json. The two sheet commands evaluate the same rigs and world as production. Keep camera and facial pose edits in render.py. stage.py owns instancing, shader light falloff and projection. The cut list uses seconds and render intervals use half-open frame numbers.
+
+```sh
+python tools/art.py outline --minutes 9 --premise "The last light belongs to two siblings." --out build/plan
+python tools/art.py reference --png approved.png --out build/references
+python tools/art.py build-assets --out build/art
+python tools/art.py boards --out build/art
+python studio.py render --size 1080x1920 --out build/vertical
+python tools/proofs.py build/vertical
+```
+
+The last command requires FFmpeg with libass and a local sans font. It overwrites derived review copies in the designated output directory. It burns English subtitles into Borrowed-Light.mp4 and exports a ten-second horizontal flythrough and two eleven-second vertical excerpts. Use the selectable tracks on film.mp4 to change subtitle rendering. Dialogue and narration are written captions only. The procedural mouth movement follows cue windows, without phoneme or waveform alignment.
+
+## Tested scope
+
+Linux CPU rendering under EGL took 134 seconds for nine shots including mux and QA. The initial repository had no render command. This is a single production scene. No M1 or native Studio certification, full physics, general IK, retargeting, crowds, cinematic quality tiers, unrestricted format conversion or automatic long-form filmmaking. An older character visibly loses her headphone light at takeoff. The city brightens as a group. Shadows are simple contact geometry. For the first repair pass compare the frames listed in REVIEW.md. Preserve renders outside Git.
+
+## Runtime licenses
+
+Original code, choreography, models, captions and effects were built here. No third-party character packs, music, source snippets or voice weights are bundled. Pinned direct dependencies are ModernGL and glcontext (MIT), NumPy and SciPy (BSD-3-Clause with additional bundled library notices), Pillow (MIT-CMU). Consult installed wheel notices for redistribution. FFmpeg and ffprobe are invoked as separate executables. The tested encoder uses libx264 and a GPL-enabled FFmpeg build. OpenGL, font and driver licenses depend on the host.
