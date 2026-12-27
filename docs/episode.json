@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "approval": "draft",
+  "premise": "Every jump costs light. Two siblings try to cross a city during a blackout.",
+  "continuity": {
+    "before": [],
+    "after": [],
+    "rules": [],
+    "cast": {}
+  },
+  "sequences": [
+    {
+      "start": 0,
+      "end": 90,
+      "intent": "Show the rule and its immediate cost",
+      "beats": [
+        {
+          "start": 0,
+          "end": 25,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 25,
+          "end": 50,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 50,
+          "end": 75,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 75,
+          "end": 90,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        }
+      ]
+    },
+    {
+      "start": 90,
+      "end": 180,
+      "intent": "Introduce the siblings' incompatible goals",
+      "beats": [
+        {
+          "start": 90,
+          "end": 115,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 115,
+          "end": 140,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 140,
+          "end": 165,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 165,
+          "end": 180,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        }
+      ]
+    },
+    {
+      "start": 180,
+      "end": 270,
+      "intent": "Test a loophole and expose the danger",
+      "beats": [
+        {
+          "start": 180,
+          "end": 205,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 205,
+          "end": 230,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 230,
+          "end": 255,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 255,
+          "end": 270,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        }
+      ]
+    },
+    {
+      "start": 270,
+      "end": 360,
+      "intent": "Force a choice between safety and loyalty",
+      "beats": [
+        {
+          "start": 270,
+          "end": 295,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 295,
+          "end": 320,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 320,
+          "end": 345,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 345,
+          "end": 360,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        }
+      ]
+    },
+    {
+      "start": 360,
+      "end": 450,
+      "intent": "Make the cost visible",
+      "beats": [
+        {
+          "start": 360,
+          "end": 385,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 385,
+          "end": 410,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 410,
+          "end": 435,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 435,
+          "end": 450,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        }
+      ]
+    },
+    {
+      "start": 450,
+      "end": 540,
+      "intent": "Pay off the earlier choice and record the new rule",
+      "beats": [
+        {
+          "start": 450,
+          "end": 475,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 475,
+          "end": 500,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 500,
+          "end": 525,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        },
+        {
+          "start": 525,
+          "end": 540,
+          "action": "",
+          "dialogue": "",
+          "camera": "",
+          "sound": ""
+        }
+      ]
+    }
+  ]
+}

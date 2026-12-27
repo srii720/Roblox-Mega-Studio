@@ -1,0 +1,13 @@
+# Reference review
+
+Public links checked from the Linux build machine. The four Instagram share URLs resolved to public HTML. I read the post descriptions and inspected each `og:image` cover. No playable MP4 was exposed in those pages. A cover can be custom artwork, so **no playback timestamps, shot lengths, performances, audio or measured cut rates are verified**. No footage or thumbnails are included. See [source review](CANDIDATES.md) for implementation options.
+
+| Reference | Verified evidence | Directing idea to test, inferred |
+|---|---|---|
+| [GantzRBLX, as identified in the brief](https://youtu.be/kt3qhZoOkhU) | Both short and full watch URLs returned proxy HTTP 403. No frame, title or running time confirmed. | For longer work, establish a personal goal before introducing spectacle. Track which decision changes the relationship in each scene. |
+| [World rule](https://www.instagram.com/share/G7Sw1JLYF) | The cover places an olive-clad avatar with orange scarf beneath two framed choices, against lush green foliage. The author advertises a fast narrator, one unusual rule and one shot per second. | Stage two alternatives in the same frame. Let a costume accent keep the hero readable. Cut on the decision and hold on the reaction. |
+| [Code rendering](https://www.instagram.com/share/FxR6fHgla) | The cover pairs bold type with a colorful action still. The creator explicitly labels the showcased films **Pro** and describes Lite as generating code and rendering locally. | Test rendering cost with our own scene. The showcase gives no reliable estimate of Lite output or speed. |
+| [Black Bunny Studios](https://www.instagram.com/share/HwWrS5Uvy) | The caption identifies an episode-one teaser. The cover frames the eyes tightly with hair and splits warm amber and cold blue light against near-black. | Use opposed light colors to isolate a critical glance. Cut to a wide view to show the scale of its consequence. |
+| [Additional reference](https://www.instagram.com/share/HXwhXxWJr) | Vidit Mehrotra promotes fifteen editing repositories. Whisper and FFmpeg are legible on the cover. The complete list and any demonstrations are unverified. | Keep editing tools independently replaceable. No authorization to install transcription models follows from this post. |
+
+For a future playback review, record the source revision or duration, exact in/out times, what changes on screen, dialogue and sound cues, and the resulting staging decision. Compare the opening, first reversal and resolution separately. The brief's 1–3 second hook and 20–35 second long-form development rhythm remain creative targets.
