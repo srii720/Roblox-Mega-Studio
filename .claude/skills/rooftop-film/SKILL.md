@@ -17,3 +17,9 @@ two targeted repair attempts per defect and record anything unresolved.
 Keep media local. Never upload references or generated films, install
 voice models or start expensive long-form jobs without explicit approval.
 Report actual render settings, missing voices and untested platforms.
+
+For voice production read docs/VOICE.md. Use tools/voiced.py with the approved
+isolated Apple Silicon environment, or pass cleared takes via --voices to
+studio.py. Use --voices again when resuming. Keep all WAVs and weights local.
+Check the spoken take against the script and verify the aligned captions.
+Without approved takes, label the output as a caption rehearsal.
