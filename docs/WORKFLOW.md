@@ -51,8 +51,7 @@ boundaries bind the cues to the performance. Dialogue edits drive mouth
 timing and subtitles. Editing prose alone does not animate new actions.
 For a new premise, first write a rule, visible cost, choice and payoff,
 then get script approval. Adapt render.py, audio.py and the validation
-contract for new choreography. No automatic text-to-film conversion,
-automatic mesh conversion, speech synthesis or archive extraction is implemented.
+contract for new choreography. The optional [local voice path](VOICE.md) supports the approved Kokoro snapshot. Automatic text-to-film conversion, mesh conversion and archive extraction are outside this build.
 
 Use a dedicated trusted output directory per version and orientation.
 Copy source, story and the entire output folder to continue elsewhere.
@@ -113,11 +112,11 @@ python studio.py render --size 1080x1920 --out build/vertical
 python tools/proofs.py build/vertical
 ```
 
-The last command requires FFmpeg with libass and a local sans font. It overwrites derived review copies in the designated output directory. It burns English subtitles into Borrowed-Light.mp4 and exports a ten-second horizontal flythrough and two eleven-second vertical excerpts. Use the selectable tracks on film.mp4 to change subtitle rendering. Dialogue and narration are written captions only. The procedural mouth movement follows cue windows, without phoneme or waveform alignment.
+The last command requires FFmpeg with libass and a local sans font. It overwrites derived review copies in the designated output directory. It burns English subtitles into Borrowed-Light.mp4 and exports a ten-second horizontal flythrough and two eleven-second vertical excerpts. Use the selectable tracks on film.mp4 to change subtitle rendering. The default rehearsal uses captions and cue-based facial animation. Adding --voices to studio.py binds mouth opening and captions to the measured waveforms. The selectable subtitle timing is checked after encoding.
 
 ## Tested scope
 
-Linux CPU rendering under EGL took 134 seconds for nine shots including mux and QA. The initial repository had no render command. This is a single production scene. No M1 or native Studio certification, full physics, general IK, retargeting, crowds, cinematic quality tiers, unrestricted format conversion or automatic long-form filmmaking. An older character visibly loses her headphone light at takeoff. The city brightens as a group. Shadows are simple contact geometry. For the first repair pass compare the frames listed in REVIEW.md. Preserve renders outside Git.
+The first Linux CPU render under EGL took 134 seconds for nine shots including mux and QA. The initial repository had no render command. This is a single production scene. No M1 or native Studio certification, full physics, general IK, retargeting, crowds, cinematic quality tiers, unrestricted format conversion or automatic long-form filmmaking. An older character visibly loses her headphone light at takeoff. In the second edit the badge comes back on during the last shot. Window illumination travels from Mint across the city. A directional depth pass casts shadows across the roof and both performers. Compare REVIEW.md and REVIEW_V2.md for the two review passes. Preserve renders outside Git.
 
 ## Runtime licenses
 

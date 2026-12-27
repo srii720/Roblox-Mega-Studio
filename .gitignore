@@ -3,3 +3,9 @@ build/
 __pycache__/
 .mypy_cache/
 .ruff_cache/
+
+# Local rehearsal outputs and voice assets
+*.safetensors
+*.wav
+*.mp4
+takes.json

@@ -10,9 +10,9 @@ Install Rojo, run `rojo serve`, connect the Roblox Studio plugin, then play-test
 
 ## Borrowed Light
 
-A rooftop courier gives her sibling the city's last light and leaps across a gap. The nine-shot short uses original articulated characters and procedural 3D lighting. Its dialogue is captioned, with stereo sound effects and no voice track.
+A rooftop courier gives her sibling the city's last light and leaps across a gap. The second edit adds eye tracking, expressive hand gestures, a projected shadow pass and a skyline that relights in a traveling wave. The default cut has captions and stereo effects. [Local Kokoro production](docs/VOICE.md) supports separate dialogue and narration stems and waveform-driven mouth opening. The Apple Silicon synthesis path still needs a native hardware test.
 
-Start with the [production guide](docs/WORKFLOW.md), [independent review](docs/REVIEW.md), [baseline](docs/BASELINE.md) and [tool comparison](docs/CANDIDATES.md). The offline Python renderer runs separately from the Luau game. Native Studio testing remains pending.
+Start with the [production guide](docs/WORKFLOW.md), [independent review](docs/REVIEW_V2.md), [baseline](docs/BASELINE.md) and [tool comparison](docs/CANDIDATES.md). The offline Python renderer runs separately from the Luau game. Native Studio testing remains pending.
 
 ```sh
 ./install.sh

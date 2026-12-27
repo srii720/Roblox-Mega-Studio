@@ -2,6 +2,16 @@
 
 The delivered caption rehearsal has no synthesized dialogue. The Linux test host exercised PCM ingestion, stems, waveform timing and failure cases using generated noise fixtures. **Apple Silicon inference remains unverified.** No weights are bundled, downloaded or installed by this tool.
 
+## Run both stages from the studio environment
+
+The optional wrapper keeps the speech virtual environment isolated. It uses the activated studio Python for rendering and launches the supplied Kokoro interpreter with Python isolated mode for synthesis. The speech process exits before 3D rendering starts. No extras are installed.
+
+```sh
+python tools/voiced.py --python /path/to/kokoro/bin/python --model /path/to/Kokoro-82M-bf16 --out build/voiced
+```
+
+The wrapper also accepts KOKORO_PYTHON and looks for the pinned snapshot in the standard HF_HUB_CACHE when --model is omitted. It stores WAVs under build/voiced/takes and the selectable-subtitle master under build/voiced/film/film.mp4. Use --size 270x480 for a proxy. Reusing the folder with another size reuses the takes and invalidates the picture cache. Use a new directory if the performance, cast or script changes. The wrapper refuses to overwrite mismatched takes. The direct two-stage commands below allow a separate audio review before rendering.
+
 ## Use a local recording
 
 Use only cleared recordings. Place one signed 16-bit PCM WAV per cue in a separate directory. The default edit needs `rule.wav`, `last.wav`, `gift.wav`, `call.wav`, `answer.wav` and `reply.wav`. Use 8–48 kHz mono or stereo, between 50 ms and the entire cue length, with headroom below full scale. A take starts at its cue's start, including any leading silence. Avoid stereo phase cancellation. The importer downmixes to mono, resamples linearly to 48 kHz, and rejects missing, silent, full-scale or oversized takes. Keep voice files outside source control.
