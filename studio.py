@@ -72,8 +72,12 @@ def doctor():
     try:
         import moderngl
 
-        options = {"backend": "egl"} if sys.platform.startswith("linux") else {}
-        with moderngl.create_standalone_context(**options) as ctx:
+        context = (
+            moderngl.create_standalone_context(backend="egl")
+            if sys.platform.startswith("linux")
+            else moderngl.create_standalone_context()
+        )
+        with context as ctx:
             report["renderer"] = ctx.info["GL_RENDERER"]
     except Exception as exc:
         report["renderer_error"] = str(exc)
