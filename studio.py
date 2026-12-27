@@ -73,7 +73,7 @@ def doctor():
         import moderngl
 
         context = (
-            moderngl.create_standalone_context(backend="egl")
+            moderngl.create_standalone_context(backend="egl")  # type: ignore[arg-type]  # ModernGL 5.13 stubs misdeclare each **setting as a dict.
             if sys.platform.startswith("linux")
             else moderngl.create_standalone_context()
         )
