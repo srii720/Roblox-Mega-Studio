@@ -1,0 +1,15 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object",
+  "required":["version","screenplay_version","fps","screenplay_sha256","characters","assets","cues","dependencies","inputs","size","shots"],
+  "properties":{
+    "version":{"const":1},"screenplay_version":{"const":1},"fps":{"const":24},
+    "screenplay_sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+    "size":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer"}},
+    "shots":{"type":"object","minProperties":9,"additionalProperties":false,"patternProperties":{
+      "^s0[1-9]$":{"type":"object","required":["frames","status","key"],
+        "properties":{"status":{"enum":["pending","ready"]},"frames":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer"}}},
+        "if":{"properties":{"status":{"const":"ready"}}},"then":{"required":["file","sha256"]}}
+    }}
+  }
+}

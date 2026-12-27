@@ -1,0 +1,19 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object",
+  "required":["version","title","rule","duration","cast","beats","cues"],
+  "properties":{
+    "version":{"const":1},
+    "duration":{"const":30},
+    "title":{"type":"string","minLength":1},
+    "rule":{"type":"string","minLength":1},
+    "cast":{"type":"object","required":["amber","mint","narrator"],"maxProperties":3},
+    "beats":{"type":"array","minItems":9,"maxItems":9,
+      "items":{"type":"array","minItems":2,"maxItems":2,"prefixItems":[{"type":"number"},{"type":"string"}]}},
+    "cues":{"type":"array","minItems":1,"items":{
+      "type":"object","required":["id","start","end","speaker","text"],
+      "properties":{"id":{"type":"string","minLength":1},"speaker":{"enum":["amber","mint","narrator"]},
+        "start":{"type":"number","minimum":0},"end":{"type":"number","maximum":30},"text":{"type":"string","minLength":1}}
+    }}
+  }
+}
