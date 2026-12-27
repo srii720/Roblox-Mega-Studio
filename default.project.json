@@ -1,0 +1,23 @@
+{
+  "name": "RobloxMegaStudio",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "MegaStudio": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "MegaStudio": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "MegaStudio": {
+          "$path": "src/client"
+        }
+      }
+    }
+  }
+}
