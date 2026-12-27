@@ -7,7 +7,9 @@ import sys
 from math import cos, sin, pi
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+import struct
+import subprocess
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -16,14 +18,38 @@ sys.path.insert(0, str(ROOT))
 def intake(source, output):
     if source.stat().st_size > 25000000:
         raise ValueError("Reference exceeds 25 MB")
-    with Image.open(source, formats=["PNG"]) as ref:
-        if ref.width * ref.height > 16000000:
-            raise ValueError("Use a PNG up to 16 megapixels")
-        ref.load()
-        ref.thumbnail((512, 512))
-        key = hashlib.sha256(source.read_bytes()).hexdigest()
-        ref.save(output / (key + ".png"))
-        return key
+    data = source.read_bytes()
+    if (
+        not data.startswith(bytes.fromhex("89504e470d0a1a0a0000000d49484452"))
+        or len(data) < 33
+    ):
+        raise ValueError("Expected PNG with IHDR")
+    w, h = struct.unpack(">II", data[16:24])
+    if not w or not h or max(w, h) > 16384 or w * h > 16000000:
+        raise ValueError("Use a PNG up to 16 megapixels")
+    key = hashlib.sha256(data).hexdigest()
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-xerror",
+            "-y",
+            "-f",
+            "png_pipe",
+            "-i",
+            "pipe:0",
+            "-frames:v",
+            "1",
+            "-vf",
+            "scale=512:512:force_original_aspect_ratio=decrease",
+            output / (key + ".png"),
+        ],
+        input=data,
+        timeout=20,
+        check=True,
+    )
+    return key
 
 
 def treatment(premise, minutes):
@@ -70,8 +96,9 @@ def sheet(output, cast):
     w, h = (300, 380) if cast else (270, 480)
     cols, rows = (4, 2) if cast else (3, 3)
     stage = Stage(w, h)
-    canvas = Image.new("RGB", (cols * w, rows * (h + 30)), "#101120")
-    draw = ImageDraw.Draw(canvas)
+    canvas = np.empty((rows * (h + 30), cols * w, 3), dtype=np.uint8)
+    canvas[:] = [16, 17, 32]
+    labels = []
     times = [1, 4, 6.5, 11.2, 15, 17.3, 21.7, 25, 28]
     for i in range(cols * rows):
         if cast:
@@ -87,14 +114,35 @@ def sheet(output, cast):
             raw = scene(stage, times[i])
             title = f"SHOT  {i + 1:02}    /    {times[i]:05.2f} s"
         left, top = i % cols * w, i // cols * (h + 30)
-        canvas.paste(
-            Image.frombytes("RGB", (w, h), raw).transpose(
-                Image.Transpose.FLIP_TOP_BOTTOM
-            ),
-            (left, top),
+        canvas[top : top + h, left : left + w] = np.frombuffer(raw, np.uint8).reshape(
+            h, w, 3
+        )[::-1]
+        labels.append(
+            f"drawtext=text='{title}':x={left + 10}:y={top + h + 7}:fontcolor=0xffcf72:fontsize=14"
         )
-        draw.text((left + 10, top + h + 7), title, fill="#ffcf72", font_size=14)
-    canvas.save(output / ("cast.png" if cast else "boards.png"))
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-y",
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "-s",
+            f"{cols * w}x{rows * (h + 30)}",
+            "-i",
+            "pipe:0",
+            "-vf",
+            ",".join(labels),
+            "-frames:v",
+            "1",
+            output / ("cast.png" if cast else "boards.png"),
+        ],
+        input=canvas.tobytes(),
+        check=True,
+    )
 
 
 if __name__ == "__main__":

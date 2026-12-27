@@ -121,4 +121,4 @@ Linux CPU rendering under EGL took 134 seconds for nine shots including mux and 
 
 ## Runtime licenses
 
-Original code, choreography, models, captions and effects were built here. No third-party character packs, music, source snippets or voice weights are bundled. Pinned direct dependencies are ModernGL and glcontext (MIT), NumPy and SciPy (BSD-3-Clause with additional bundled library notices), Pillow (MIT-CMU). Consult installed wheel notices for redistribution. FFmpeg and ffprobe are invoked as separate executables. The tested encoder uses libx264 and a GPL-enabled FFmpeg build. OpenGL, font and driver licenses depend on the host.
+Original code, choreography, models, captions and effects were built here. No third-party character packs, music, source snippets or voice weights are bundled. Pinned direct dependencies are ModernGL and glcontext (MIT), NumPy and SciPy (BSD-3-Clause with additional bundled library notices). Consult installed wheel notices for redistribution. FFmpeg and ffprobe are invoked as separate executables. The tested encoder uses libx264 and a GPL-enabled FFmpeg build. OpenGL, font and driver licenses depend on the host.

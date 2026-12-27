@@ -16,7 +16,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 FPS = 24
 CUTS = [0, 3, 6, 9, 13, 17, 20, 22, 26, 30]
-DEPS = ["moderngl", "glcontext", "numpy", "pillow", "scipy"]
+DEPS = ["moderngl", "glcontext", "numpy", "scipy"]
 
 
 def run(*args, **kwargs):
