@@ -1,0 +1,33 @@
+name: Studio checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg libegl1 libgl1-mesa-dri
+      - run: python -m pip install --only-binary=:all: -r requirements.txt ruff==0.17.8 mypy==2.5.0
+      - run: ruff check --select E9,F63,F7,F82 .
+      - run: mypy --ignore-missing-imports --follow-imports=skip --check-untyped-defs studio.py
+      - run: python studio.py doctor && python studio.py validate
+      - run: python -m unittest discover -s tests
+      - run: python studio.py preview --size 160x90 --shot 1
+      - run: python studio.py resume --shot 1
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@v4
